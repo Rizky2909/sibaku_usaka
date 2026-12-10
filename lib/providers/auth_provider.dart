@@ -105,6 +105,7 @@ class AuthProvider extends ChangeNotifier {
           nama: u['nama'] ?? '',
           email: u['email'] ?? '',
           peran: (u['peran'] == 'admin') ? Peran.admin : Peran.karyawan,
+          alamat: u['alamat'] ?? '',
         ),
       );
     });
@@ -119,6 +120,7 @@ class AuthProvider extends ChangeNotifier {
         'nama': entry.value.nama,
         'email': entry.value.email,
         'peran': entry.value.peran.name,
+        'alamat': entry.value.alamat,
       };
     }
     await _prefs?.setString(_kUsers, jsonEncode(map));
@@ -167,7 +169,8 @@ class AuthProvider extends ChangeNotifier {
         final snap = await _db.collection(Koleksi.usernames).doc(uname).get();
         if (!snap.exists) return 'Username atau password salah.';
         final email = snap.data()!['email'] as String;
-        await _auth.signInWithEmailAndPassword(email: email, password: password);
+        await _auth.signInWithEmailAndPassword(
+            email: email, password: password);
         return null;
       }
 
@@ -176,7 +179,9 @@ class AuthProvider extends ChangeNotifier {
       final entry = users[uname];
       if (entry == null) return 'Username atau password salah.';
       final demo = _demoUsers[uname];
-      final storedPw = demo != null ? demo['password'] : _prefs?.getString('$_kUsers/${uname}_pw');
+      final storedPw = demo != null
+          ? demo['password']
+          : _prefs?.getString('$_kUsers/${uname}_pw');
       if (storedPw == null || storedPw != password) {
         return 'Username atau password salah.';
       }
@@ -198,6 +203,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required Peran peran,
+    String alamat = '',
   }) async {
     final uname = username.trim().toLowerCase();
     final emailBersih = email.trim();
@@ -222,6 +228,7 @@ class AuthProvider extends ChangeNotifier {
           'username': uname,
           'nama': nama.trim(),
           'email': emailBersih,
+          'alamat': alamat.trim(),
           'peran': peran.name,
           'createdAt': FieldValue.serverTimestamp(),
         });
@@ -237,6 +244,7 @@ class AuthProvider extends ChangeNotifier {
           nama: nama.trim(),
           email: emailBersih,
           peran: peran,
+          alamat: alamat.trim(),
         );
         _memuat = false;
         return null;
@@ -254,6 +262,7 @@ class AuthProvider extends ChangeNotifier {
         nama: nama.trim(),
         email: emailBersih,
         peran: peran,
+        alamat: alamat.trim(),
       );
       await _simpanUsersLokal(users);
       await _simpanPasswordLokal(uname, password);
@@ -281,6 +290,59 @@ class AuthProvider extends ChangeNotifier {
       }
     } catch (_) {}
     await _setCurrentLokal(null);
+  }
+
+  /// Mengubah nama dan alamat akun yang sedang login.
+  Future<String?> perbaruiProfil({
+    required String nama,
+    required String alamat,
+  }) async {
+    final u = _user;
+    if (u == null) return 'Sesi berakhir, silakan masuk lagi.';
+    if (!_firebaseAktif) {
+      return 'Fitur ini membutuhkan koneksi Firebase.';
+    }
+    try {
+      await _db.collection(Koleksi.users).doc(u.uid).update({
+        'nama': nama.trim(),
+        'alamat': alamat.trim(),
+      });
+      _user = u.copyWith(nama: nama.trim(), alamat: alamat.trim());
+      notifyListeners();
+      return null;
+    } catch (_) {
+      return 'Gagal menyimpan. Periksa koneksi internet Anda.';
+    }
+  }
+
+  /// Mengganti password setelah memverifikasi password lama.
+  Future<String?> ubahPassword({
+    required String lama,
+    required String baru,
+  }) async {
+    if (!_firebaseAktif) {
+      return 'Fitur ini membutuhkan koneksi Firebase.';
+    }
+    final fu = _auth.currentUser;
+    if (fu == null || fu.email == null) {
+      return 'Sesi berakhir, silakan masuk lagi.';
+    }
+    try {
+      final cred = EmailAuthProvider.credential(
+        email: fu.email!,
+        password: lama,
+      );
+      await fu.reauthenticateWithCredential(cred);
+      await fu.updatePassword(baru);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        return 'Password lama salah.';
+      }
+      return _pesanAuth(e);
+    } catch (_) {
+      return 'Terjadi kesalahan. Periksa koneksi internet Anda.';
+    }
   }
 
   String _pesanAuth(FirebaseAuthException e) {

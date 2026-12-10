@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
+import 'bahan/bahan_form_page.dart';
+import 'bahan/bahan_page.dart';
 import 'dashboard/dashboard_page.dart';
+import 'produksi/catat_produksi_page.dart';
+import 'produksi/produksi_page.dart';
 import 'profil/profil_page.dart';
 
 class MainShell extends StatefulWidget {
@@ -18,9 +24,9 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       const DashboardPage(),
-      const PlaceholderPage(title: 'Bahan Baku'),
+      const BahanPage(),
       const PlaceholderPage(title: 'Tambah'),
-      const PlaceholderPage(title: 'Produksi'),
+      const ProduksiPage(),
       const ProfilPage(),
     ];
 
@@ -43,6 +49,8 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _showTambahBottomSheet(BuildContext context) {
+    final isAdmin = context.read<AuthProvider>().isAdmin;
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -62,19 +70,33 @@ class _MainShellState extends State<MainShell> {
                 ),
               ),
               const SizedBox(height: 20),
-              _BottomSheetItem(
-                icon: Icons.add_box_outlined,
-                label: 'Tambah Bahan Baku',
-                onTap: () {
-                  Navigator.pop(ctx);
-                },
-              ),
-              const SizedBox(height: 12),
+              if (isAdmin) ...[
+                _BottomSheetItem(
+                  icon: Icons.add_box_outlined,
+                  label: 'Tambah Bahan Baku',
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const BahanFormPage(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               _BottomSheetItem(
                 icon: Icons.bakery_dining_outlined,
                 label: 'Catat Produksi Kue',
                 onTap: () {
                   Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CatatProduksiPage(),
+                    ),
+                  );
                 },
               ),
             ],
@@ -92,64 +114,68 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE5E5E5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _NavTab(
-              icon: Icons.home_outlined,
-              activeIcon: Icons.home,
-              label: 'Dashboard',
-              active: index == 0,
-              color: const Color(0xFFF5922B),
-              onTap: () => onTap(0),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE5E5E5)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
             ),
-          ),
-          Expanded(
-            child: _NavTab(
-              icon: Icons.inventory_2_outlined,
-              activeIcon: Icons.inventory_2,
-              label: 'Bahan Baku',
-              active: index == 1,
-              color: const Color(0xFF111111),
-              onTap: () => onTap(1),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _NavTab(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home,
+                label: 'Dashboard',
+                active: index == 0,
+                color: const Color(0xFFF5922B),
+                onTap: () => onTap(0),
+              ),
             ),
-          ),
-          _FAB(onTap: () => onTap(2)),
-          Expanded(
-            child: _NavTab(
-              icon: Icons.bakery_dining_outlined,
-              activeIcon: Icons.bakery_dining,
-              label: 'Produksi',
-              active: index == 3,
-              color: const Color(0xFF111111),
-              onTap: () => onTap(3),
+            Expanded(
+              child: _NavTab(
+                icon: Icons.inventory_2_outlined,
+                activeIcon: Icons.inventory_2,
+                label: 'Bahan Baku',
+                active: index == 1,
+                color: const Color(0xFF111111),
+                onTap: () => onTap(1),
+              ),
             ),
-          ),
-          Expanded(
-            child: _NavTab(
-              icon: Icons.person_outline,
-              activeIcon: Icons.person,
-              label: 'Akun',
-              active: index == 4,
-              color: const Color(0xFF8A8A8A),
-              onTap: () => onTap(4),
+            _FAB(onTap: () => onTap(2)),
+            Expanded(
+              child: _NavTab(
+                icon: Icons.bakery_dining_outlined,
+                activeIcon: Icons.bakery_dining,
+                label: 'Produksi',
+                active: index == 3,
+                color: const Color(0xFF111111),
+                onTap: () => onTap(3),
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: _NavTab(
+                icon: Icons.person_outline,
+                activeIcon: Icons.person,
+                label: 'Akun',
+                active: index == 4,
+                color: const Color(0xFF8A8A8A),
+                onTap: () => onTap(4),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,7 +208,7 @@ class _NavTab extends StatelessWidget {
           Icon(
             active ? activeIcon : icon,
             size: 34,
-            color: active ? color : color,
+            color: color,
           ),
           const SizedBox(height: 2),
           Text(

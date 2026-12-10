@@ -44,6 +44,7 @@ class _RegisterPageState extends State<RegisterPage> {
       nama: _nama.text.trim(),
       email: _email.text.trim(),
       password: _password.text,
+      alamat: _alamat.text,
       peran: Peran.karyawan,
     );
     if (!mounted) return;
@@ -78,7 +79,10 @@ class _RegisterPageState extends State<RegisterPage> {
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.amber,
                     borderRadius: BorderRadius.circular(30),
@@ -110,10 +114,9 @@ class _RegisterPageState extends State<RegisterPage> {
                         hint: 'kelompok 2',
                         icon: const Icon(Icons.person_outline, size: 20),
                         textCapitalization: TextCapitalization.words,
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty)
-                                ? 'Nama wajib diisi'
-                                : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Nama wajib diisi'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       _FieldLabel(text: 'Email'),
@@ -126,9 +129,8 @@ class _RegisterPageState extends State<RegisterPage> {
                         validator: (v) {
                           final s = v?.trim() ?? '';
                           if (s.isEmpty) return 'Email wajib diisi';
-                          if (!RegExp(
-                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                              ).hasMatch(s)) {
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(s)) {
                             return 'Format email tidak valid';
                           }
                           return null;
@@ -142,10 +144,9 @@ class _RegisterPageState extends State<RegisterPage> {
                         hint: 'seiba koto tangah',
                         icon: const Icon(Icons.location_on_outlined, size: 20),
                         textCapitalization: TextCapitalization.words,
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty)
-                                ? 'Alamat wajib diisi'
-                                : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Alamat wajib diisi'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       _FieldLabel(text: 'Username'),
@@ -174,10 +175,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             hint: '••••••••',
                             obscureText: _sembunyi1,
                             icon: const Icon(Icons.lock_outline, size: 20),
-                            validator: (v) =>
-                                (v == null || v.length < 6)
-                                    ? 'Password minimal 6 karakter'
-                                    : null,
+                            validator: (v) => (v == null || v.length < 6)
+                                ? 'Password minimal 6 karakter'
+                                : null,
                           ),
                           Positioned(
                             right: 12,
@@ -208,10 +208,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             hint: '••••••••',
                             obscureText: _sembunyi2,
                             icon: const Icon(Icons.lock_reset, size: 20),
-                            validator: (v) =>
-                                v != _password.text
-                                    ? 'Password tidak sama'
-                                    : null,
+                            validator: (v) => v != _password.text
+                                ? 'Password tidak sama'
+                                : null,
                           ),
                           Positioned(
                             right: 12,
@@ -296,11 +295,7 @@ class BackArrowReg extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: const Icon(
-        Icons.arrow_back,
-        color: AppColors.text,
-        size: 28,
-      ),
+      child: const Icon(Icons.arrow_back, color: AppColors.text, size: 28),
     );
   }
 }
@@ -379,10 +374,7 @@ class _InputField extends StatelessWidget {
       style: const TextStyle(fontSize: 13, color: AppColors.text),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          fontSize: 13,
-          color: Color(0xFF999999),
-        ),
+        hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF999999)),
         prefixIcon: icon,
         prefixIconConstraints: const BoxConstraints(minWidth: 40),
       ),

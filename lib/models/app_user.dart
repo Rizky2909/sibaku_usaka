@@ -10,6 +10,7 @@ class AppUser {
   final String nama;
   final String email;
   final Peran peran;
+  final String alamat;
 
   const AppUser({
     required this.uid,
@@ -17,9 +18,19 @@ class AppUser {
     required this.nama,
     required this.email,
     required this.peran,
+    this.alamat = '',
   });
 
   bool get isAdmin => peran == Peran.admin;
+
+  AppUser copyWith({String? nama, String? alamat}) => AppUser(
+        uid: uid,
+        username: username,
+        nama: nama ?? this.nama,
+        email: email,
+        peran: peran,
+        alamat: alamat ?? this.alamat,
+      );
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> m) => AppUser(
         uid: uid,
@@ -27,5 +38,6 @@ class AppUser {
         nama: (m['nama'] ?? '') as String,
         email: (m['email'] ?? '') as String,
         peran: (m['peran'] == 'admin') ? Peran.admin : Peran.karyawan,
+        alamat: (m['alamat'] ?? '') as String,
       );
 }

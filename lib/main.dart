@@ -6,18 +6,20 @@ import 'package:provider/provider.dart';
 
 import 'core/constants.dart';
 import 'core/theme.dart';
+import 'firebase_options.dart'; // <-- BARU
 import 'providers/auth_provider.dart';
 import 'screens/auth/landing_page.dart';
 import 'screens/auth/login_page.dart';
 import 'screens/auth/register_page.dart';
 import 'screens/main_shell.dart';
 import 'screens/profil/profil_page.dart';
+import 'providers/bahan_provider.dart';
+import 'providers/produksi_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp();
-  } catch (_) {}
+  // DIUBAH: pakai options dari firebase_options.dart, tanpa try/catch
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await initializeDateFormatting('id_ID');
   runApp(const SibakuApp());
 }
@@ -30,7 +32,16 @@ class SibakuApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, BahanProvider>(
+          create: (_) => BahanProvider(),
+          update: (_, auth, prov) => prov!..perbarui(auth.user),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ProduksiProvider>(
+          create: (_) => ProduksiProvider(),
+          update: (_, auth, prov) => prov!..perbarui(auth.user),
+        ),
       ],
+
       child: MaterialApp(
         title: AppConfig.namaApp,
         debugShowCheckedModeBanner: false,

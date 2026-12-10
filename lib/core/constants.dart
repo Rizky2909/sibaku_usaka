@@ -7,6 +7,7 @@ class Koleksi {
   static const produksi = 'produksi';
   static const detailProduksi = 'detail_produksi';
   static const riwayat = 'riwayat_stok';
+  static const resep = 'resep';
 }
 
 class AppConfig {
